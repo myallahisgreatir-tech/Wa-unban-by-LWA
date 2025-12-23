@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LWA UNBAN :: ROOT ACCESS</title>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'VT323', monospace;
+            user-select: none;
+        }
+
+        body {
+            background-color: #000;
+            color: #00ff00;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- CRT MONITOR EFFECT --- */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 100;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.8;
+        }
+
+        .main-container {
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .terminal-box {
+            width: 100%;
+            max-width: 450px;
+            border: 1px solid #00ff00;
+            padding: 25px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+            position: relative;
+            background: rgba(0, 10, 0, 0.85);
+            backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 42px;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0px #003300;
+            letter-spacing: 4px;
+            animation: glitch 1s linear infinite;
+        }
+
+        @keyframes glitch {
+            2%, 64% { transform: translate(2px,0) skew(0deg); }
+            4%, 60% { transform: translate(-2px,0) skew(0deg); }
+            62% { transform: translate(0,0) skew(5deg); }
+        }
+
+        .form-group { margin-bottom: 20px; }
+        
+        label { display: block; font-size: 18px; margin-bottom: 5px; color: #00ff00; text-transform: uppercase; }
+
+        .professional-input {
+            display: flex;
+            align-items: center;
+            border: 1px solid #004400;
+            background-color: rgba(0, 0, 0, 0.6); 
+            padding: 2px;
+        }
+        
+        select, input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #00ff00;
+            font-family: 'VT323', monospace;
+            font-size: 20px;
+            outline: none;
+            padding: 10px;
+            text-transform: uppercase;
+        }
+        select option { background-color: #001100; }
+
+        .btn-submit {
+            width: 100%;
+            background: #000;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 12px;
+            font-size: 24px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: 0.2s;
+            margin-bottom: 15px; 
+        }
+        .btn-submit:hover {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 20px #00ff00;
+            font-weight: bold;
+        }
+
+        /* --- LINK BUTTON STYLE --- */
+        .btn-link {
+            width: 100%;
+            background: #000; 
+            border: 1px solid #00ff00; 
+            color: #00ff00; 
+            padding: 12px;
+            font-size: 20px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: 0.2s;
+            text-decoration: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .btn-link:hover {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 20px #00ff00;
+            font-weight: bold;
+            text-shadow: none;
+        }
+
+        /* --- POPUP MODAL STYLES --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            /* Changed from flex to none (Hidden by default, JS will show it) */
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-box {
+            border: 2px solid #00ff00;
+            background: #000;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(0, 255, 0, 0.4);
+            animation: popIn 0.2s ease-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-box h2 {
+            font-size: 30px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #00ff00;
+            padding-bottom: 10px;
+        }
+
+        .modal-box p {
+            font-size: 20px;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .modal-btn {
+            background: #003300;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            padding: 12px 20px;
+            font-size: 22px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            width: 100%;
+            transition: 0.2s;
+            font-weight: bold;
+            animation: pulse 1.5s infinite;
+        }
+
+        .modal-btn:hover {
+            background: #00ff00;
+            color: #000;
+            box-shadow: 0 0 20px #00ff00;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 255, 0, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(0, 255, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 255, 0, 0); }
+        }
+
+        #consoleOverlay {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 20;
+            padding: 20px;
+            overflow: hidden;
+            border: 1px solid #00ff00;
+        }
+        .log-line { font-size: 16px; margin-bottom: 5px; opacity: 0; animation: fadeIn 0.1s forwards; }
+        .log-success { color: #00ff00; }
+        .log-error { color: red; }
+        @keyframes fadeIn { to { opacity: 1; } }
+        .hidden { display: none; }
+        
+    </style>
+</head>
+<body>
+
+    <div id="welcomeModal" class="modal-overlay">
+        <div class="modal-box">
+            <h2>SYSTEM ALERT</h2>
+            <p>THIS TOOL IS DEVELOPED BY<br><span style="color: #fff; font-weight:bold;">LWA ALI</span></p>
+            
+            <a href="https://whatsapp.com/channel/0029Vb7XJKlEQIapnBH5zk3Z" class="modal-btn">
+                <i class="fab fa-whatsapp"></i> CLICK HERE TO JOIN THEM
+            </a>
+            
+            <div style="margin-top: 15px; font-size: 16px; cursor: pointer; opacity: 0.6; text-decoration: underline;" onclick="closeModal()">
+                [ CONTINUE TO TOOL ]
+            </div>
+        </div>
+    </div>
+
+    <canvas id="matrixCanvas"></canvas>
+
+    <main class="main-container">
+        <div class="terminal-box">
+            
+            <div id="consoleOverlay">
+                <div id="consoleText"></div>
+                <div style="margin-top: 10px; color: #00ff00;">_</div>
+            </div>
+
+            <div id="mainForm">
+                <div style="border-bottom: 1px solid #00ff00; margin-bottom: 20px; display: flex; justify-content: space-between; font-size: 14px; opacity: 0.8;">
+                    <span>SYS: ONLINE</span>
+                    <span id="ipDisplay">IP: FETCHING...</span>
+                </div>
+
+                <h1><i class="fas fa-terminal"></i> LWA UNBAN</h1>
+
+                <div class="form-group">
+                    <label>> TARGET STATUS</label>
+                    <div class="professional-input">
+                        <select id="banType">
+                            <option>PERMANENT BAN (HARD)</option>
+                            <option>TEMPORARY BAN (SOFT)</option>
+                            <option>SPAM FLAGGED</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>> TARGET NUMBER</label>
+                    <div class="professional-input">
+                        <input type="text" id="phoneNumber" placeholder="+92 300 XXXXXXX">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>> INJECTION SCRIPT</label>
+                    <div class="professional-input">
+                        <select id="promptSelect">
+                            <option value="1">SCRIPT_1: STANDARD_APPEAL</option>
+                            <option value="2">SCRIPT_2: MISTAKE_FLAG</option>
+                            <option value="3">SCRIPT_3: BIZ_RESTORE</option>
+                            <option value="6">SCRIPT_6: FINAL_ATTEMPT</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn-submit" onclick="initiateHacking()">
+                    <i class="fas fa-code"></i> EXECUTE LWA UNBAN
+                </button>
+
+                <a href="https://whatsapp.com/channel/0029Vb7XJKlEQIapnBH5zk3Z" class="btn-link">
+                    <i class="fab fa-whatsapp" style="font-size: 22px;"></i> ACCESS LWA NETWORK
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- POPUP SESSION LOGIC (NEW) ---
+        window.onload = function() {
+            // Check if 'lwaPopupShown' exists in Session Storage
+            if (!sessionStorage.getItem('lwaPopupShown')) {
+                // If NOT exist, show popup
+                document.getElementById('welcomeModal').style.display = 'flex';
+                // Set flag so it doesn't show again in this session
+                sessionStorage.setItem('lwaPopupShown', 'true');
+            }
+        };
+
+        function closeModal() {
+            document.getElementById('welcomeModal').style.display = 'none';
+        }
+
+        setTimeout(() => {
+            const fakeIP = "192.168." + Math.floor(Math.random() * 255) + "." + Math.floor(Math.random() * 255);
+            document.getElementById('ipDisplay').innerText = "IP: " + fakeIP;
+        }, 2000);
+
+        function initiateHacking() {
+            var number = document.getElementById("phoneNumber").value;
+            if (number === "") { alert("ERROR: TARGET NUMBER REQUIRED"); return; }
+            document.getElementById("mainForm").classList.add("hidden");
+            document.getElementById("consoleOverlay").style.display = "block";
+            var consoleText = document.getElementById("consoleText");
+
+            const logs = [
+                { text: "> Initializing LWA System...", delay: 500 },
+                { text: "> Connecting to WhatsApp API...", delay: 1500 },
+                { text: "> Bypassing Security...", delay: 2500 },
+                { text: "> Injecting Appeal Payload...", delay: 3500 },
+                { text: "> LAUNCHING MAIL CLIENT...", delay: 4500 }
+            ];
+
+            logs.forEach(log => {
+                setTimeout(() => {
+                    const div = document.createElement("div");
+                    div.className = "log-line log-success";
+                    div.innerText = log.text;
+                    consoleText.appendChild(div);
+                }, log.delay);
+            });
+
+            setTimeout(() => {
+                sendEmail();
+                setTimeout(() => { location.reload(); }, 2000);
+            }, 5500);
+        }
+
+        function sendEmail() {
+            var number = document.getElementById("phoneNumber").value;
+            var promptValue = document.getElementById("promptSelect").value;
+            var banType = document.getElementById("banType").value;
+            var emailTo = "support@support.whatsapp.com"; 
+            var subject = "[LWA URGENT] Review Request: " + number + " (" + banType + ")";
+            var body = "";
+
+            if (promptValue === "1") {
+                body = "System ID: " + Date.now() + "\nNumber: " + number + "\n\nHello WhatsApp Support,\n\nI am requesting a review of my account suspension. I believe this was an automated error. I have strictly followed the Terms of Service. Please restore access immediately.\n\nThank you.";
+            } else if (promptValue === "2") {
+                body = "Ticket ID: #SPAM-REV-" + Math.floor(Math.random() * 9999) + "\nNumber: " + number + "\n\nDear Team,\n\nMy account was flagged for spam incorrectly. I was added to groups without consent. Please review logs and lift the ban.\n\nRegards.";
+            } else if (promptValue === "3") {
+                body = "Business Appeal\nNumber: " + number + "\n\nThis number is used for legitimate business. The ban is affecting operations. Please unban ASAP.";
+            } else if (promptValue === "6") {
+                body = "Final Appeal\nNumber: " + number + "\n\nI apologize for any unintentional breach. I promise to adhere to all guidelines strictly. Please grant one last chance.";
+            }
+
+            window.location.href = "mailto:" + emailTo + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+        }
+
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+        function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        const chars = '01LWA0101'; 
+        const fontSize = 14;
+        const columns = canvas.width/fontSize; 
+        const drops = [];
+        for(let x = 0; x < columns; x++) drops[x] = 1;
+        function draw() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#0F0'; 
+            ctx.font = fontSize + 'px monospace';
+            for(let i = 0; i < drops.length; i++) {
+                const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(draw, 33); 
+    </script>
+</body>
+</html>
